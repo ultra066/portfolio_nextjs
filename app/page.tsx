@@ -4,27 +4,40 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ArrowUpRight, Mail, Phone, MapPin } from "lucide-react";
 import { FaGithub, FaLinkedin, FaPalette, FaVideo, FaLaptopCode, FaCss3Alt } from "react-icons/fa";
 import { SiPython, SiDjango, SiReact, SiUnity, SiHtml5, SiJavascript, SiPhp, SiLaravel, SiMysql } from "react-icons/si";
 import { TbBrandCSharp } from "react-icons/tb";
 import Image from "next/image";
+import Link from "next/link";
 import myPortrait from "../assets/harold.png";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 export default function Portfolio() {
   const container = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
-    // 1. Hero Animations (Smoother, heavier entrance)
+    // 1. Hero Animations
     const tl = gsap.timeline();
     tl.from("header", { y: -30, opacity: 0, duration: 1.5, ease: "expo.out" });
     tl.from(".huge-text", { y: 150, opacity: 0, duration: 1.5, stagger: 0.2, ease: "expo.out" }, "-=1");
     tl.from(".portrait-area", { scale: 0.9, y: 50, opacity: 0, duration: 2, ease: "power4.out" }, "-=1.2");
     tl.from(".ui-element", { y: 40, opacity: 0, duration: 1.2, stagger: 0.1, ease: "expo.out" }, "-=1.5");
 
-    // 2. Skills Animation (Pop-in effect)
+    // 2. Section Headers
+    gsap.utils.toArray<HTMLElement>(".section-header").forEach((header) => {
+      gsap.from(header, {
+        scrollTrigger: { trigger: header, start: "top 85%" },
+        y: 60,
+        opacity: 0,
+        duration: 1.2,
+        ease: "expo.out"
+      });
+    });
+
+    // 3. Skills Animation
     gsap.from(".skill-pill", {
       scrollTrigger: { trigger: "#skills", start: "top 80%" },
       scale: 0.5,
@@ -35,7 +48,7 @@ export default function Portfolio() {
       ease: "expo.out",
     });
 
-    // 3. Timeline Animation (Sliding in from the left)
+    // 4. Timeline Animation (Edu & Exp)
     gsap.from(".timeline-item", {
       scrollTrigger: { trigger: "#education-experience", start: "top 80%" },
       x: -60,
@@ -45,7 +58,7 @@ export default function Portfolio() {
       ease: "expo.out",
     });
 
-    // 4. Grid Animation (Floating up smoothly)
+    // 5. Grid Animation (Training)
     gsap.from(".training-card", {
       scrollTrigger: { trigger: "#training", start: "top 80%" },
       y: 80,
@@ -55,7 +68,7 @@ export default function Portfolio() {
       ease: "expo.out",
     });
 
-    // 5. Masonry Animation (Heavy float up with slight scale)
+    // 6. Masonry Animation (Projects)
     gsap.from(".project-card", {
       scrollTrigger: { trigger: "#projects", start: "top 85%" },
       y: 120,
@@ -66,7 +79,7 @@ export default function Portfolio() {
       ease: "expo.out",
     });
 
-    // 6. Contact Animation
+    // 7. Contact Animation
     gsap.from(".contact-anim", {
       scrollTrigger: { trigger: "#contact", start: "top 85%" },
       y: 60,
@@ -78,7 +91,15 @@ export default function Portfolio() {
 
   }, { scope: container });
 
-  // Skills Array Mapping
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, target: string) => {
+    e.preventDefault(); 
+    gsap.to(window, {
+      duration: 1.5,
+      scrollTo: { y: target, offsetY: 0 }, 
+      ease: "expo.inOut"
+    });
+  };
+
   const techSkills = [
     { name: "Python", icon: <SiPython /> },
     { name: "Django", icon: <SiDjango /> },
@@ -99,34 +120,26 @@ export default function Portfolio() {
   return (
     <main ref={container} className="min-h-screen bg-white relative overflow-hidden flex flex-col">
       
-      {/* HEADER (FIXED & BLURRED) */}
+      {/* HEADER */}
       <header className="fixed top-0 left-0 w-full flex justify-between items-center px-6 md:px-12 py-6 z-50 bg-white/80 backdrop-blur-lg border-b border-zinc-200/50">
         <div className="flex items-center gap-3 border border-zinc-200 rounded-full px-5 py-2.5 shadow-sm bg-white">
           <div className="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse" />
           <span className="text-sm font-semibold text-zinc-800">Available for New Project</span>
         </div>
         <nav className="hidden xl:flex items-center gap-8 font-medium text-zinc-900 text-[14px]">
-          <a href="#skills" className="hover:text-zinc-500 transition-colors flex items-start gap-1">
-            Skills <span className="text-xs text-zinc-400 font-normal mt-0.5">[14]</span>
-          </a>
-          <a href="#education-experience" className="hover:text-zinc-500 transition-colors flex items-start gap-1">
-            Edu & Exp <span className="text-xs text-zinc-400 font-normal mt-0.5">[3]</span>
-          </a>
-          <a href="#training" className="hover:text-zinc-500 transition-colors flex items-start gap-1">
-            Training & Certs <span className="text-xs text-zinc-400 font-normal mt-0.5">[5]</span>
-          </a>
-          <a href="#projects" className="hover:text-zinc-500 transition-colors flex items-start gap-1">
-            Projects <span className="text-xs text-zinc-400 font-normal mt-0.5">[5]</span>
-          </a>
-          <a href="#contact" className="hover:text-zinc-500 transition-colors">Contact</a>
+          <a href="#skills" onClick={(e) => handleNavClick(e, "#skills")} className="hover:text-zinc-500 transition-colors">Skills</a>
+          <a href="#education-experience" onClick={(e) => handleNavClick(e, "#education-experience")} className="hover:text-zinc-500 transition-colors">Edu & Exp</a>
+          <a href="#training" onClick={(e) => handleNavClick(e, "#training")} className="hover:text-zinc-500 transition-colors">Training & Certs</a>
+          <a href="#projects" onClick={(e) => handleNavClick(e, "#projects")} className="hover:text-zinc-500 transition-colors">Projects</a>
+          <a href="#contact" onClick={(e) => handleNavClick(e, "#contact")} className="hover:text-zinc-500 transition-colors">Contact</a>
         </nav>
-        <a href="#contact" className="flex items-center gap-2 bg-zinc-900 text-white px-7 py-3 rounded-full font-medium hover:bg-zinc-800 transition-all shadow-md hover:shadow-lg">
+        <a href="#contact" onClick={(e) => handleNavClick(e, "#contact")} className="flex items-center gap-2 bg-zinc-900 text-white px-7 py-3 rounded-full font-medium hover:bg-zinc-800 transition-all shadow-md hover:shadow-lg cursor-pointer">
           Let's Talk <ArrowUpRight size={18} />
         </a>
       </header>
 
       {/* HERO SECTION */}
-      <section className="relative flex flex-col items-center justify-start pt-48 md:pt-60 min-h-[90vh]">
+      <section id="home" className="relative flex flex-col items-center justify-start pt-48 md:pt-60 min-h-[90vh]">
         <div className="absolute top-32 md:top-56 w-full flex justify-center gap-4 md:gap-8 text-[18vw] md:text-[14vw] font-black leading-none tracking-tighter z-0 pointer-events-none whitespace-nowrap px-4">
           <span className="huge-text text-transparent" style={{ WebkitTextStroke: '3px #18181b' }}>HAROLD</span>
           <span className="huge-text text-zinc-900">VONN</span>
@@ -143,7 +156,7 @@ export default function Portfolio() {
         <div className="ui-element absolute bottom-8 left-6 md:bottom-16 md:left-12 max-w-[280px] z-20 bg-white/50 backdrop-blur-md p-4 rounded-2xl md:bg-transparent md:backdrop-blur-none md:p-0">
           <h1 className="text-3xl md:text-4xl font-bold text-zinc-900 mb-3 leading-tight">IT Specialist &<br/>Developer</h1>
           <p className="text-zinc-500 text-sm md:text-base leading-relaxed mb-6 font-medium">Designing digital environments and automated workflows that are stable, scalable, and conversion focused.</p>
-          <a href="#contact" className="inline-flex items-center gap-2 bg-zinc-900 text-white px-6 py-3 rounded-full text-sm font-medium hover:bg-zinc-800 transition-all">Let's collaborate <ArrowUpRight size={16} /></a>
+          <a href="#contact" onClick={(e) => handleNavClick(e, "#contact")} className="inline-flex items-center gap-2 bg-zinc-900 text-white px-6 py-3 rounded-full text-sm font-medium hover:bg-zinc-800 transition-all cursor-pointer">Let's collaborate <ArrowUpRight size={16} /></a>
         </div>
         <div className="ui-element absolute bottom-8 right-6 md:bottom-16 md:right-12 flex flex-col gap-3 z-20">
           <a href="#" className="flex items-center gap-3 px-6 py-3 bg-white border border-zinc-200 rounded-full hover:bg-zinc-50 transition-colors shadow-sm text-sm font-semibold text-zinc-700 w-40"><FaGithub size={18} className="text-zinc-900" /> GitHub</a>
@@ -152,10 +165,10 @@ export default function Portfolio() {
         </div>
       </section>
 
-      {/* FULL PAGE ICON CLOUD (Skills) */}
+      {/* SKILLS SECTION */}
       <section id="skills" className="w-full min-h-screen px-6 md:px-12 bg-zinc-50 flex flex-col items-center justify-center">
         <div className="w-full max-w-6xl flex flex-col items-center text-center">
-          <h2 className="text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-6">Technical Arsenal.</h2>
+          <h2 className="section-header text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-6">Technical Arsenal.</h2>
           <p className="text-zinc-500 font-medium max-w-2xl text-lg mb-16">
             The languages, frameworks, and tools I use to build scalable digital experiences, pulled directly from my professional stack.
           </p>
@@ -174,13 +187,12 @@ export default function Portfolio() {
         </div>
       </section>
 
-      {/* TIMELINE (Edu & Exp) */}
+      {/* EDU & EXP SECTION */}
       <section id="education-experience" className="w-full px-6 md:px-12 py-24 md:py-32 bg-white flex flex-col items-center border-t border-zinc-100">
         <div className="w-full max-w-5xl">
-          <h2 className="text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-16">Edu & Exp.</h2>
+          <h2 className="section-header text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-16">Edu & Exp.</h2>
           
           <div className="border-l-2 border-zinc-100 pl-8 md:pl-12 space-y-16 ml-4">
-            
             <div className="timeline-item relative">
               <div className="absolute -left-[41px] md:-left-[57px] top-1 w-5 h-5 bg-zinc-900 rounded-full border-4 border-white shadow-sm" />
               <span className="text-zinc-500 font-mono text-sm tracking-wide">July 2025 — Sept 2025</span>
@@ -204,18 +216,16 @@ export default function Portfolio() {
               <p className="text-xl text-zinc-500">Paliparan III Senior High School</p>
               <span className="inline-block mt-4 px-3 py-1 bg-zinc-100 text-zinc-600 rounded-md text-xs font-bold uppercase tracking-wider">With High Honor</span>
             </div>
-
           </div>
         </div>
       </section>
 
-      {/* BADGE GRID (Training & Certs) */}
+      {/* TRAINING SECTION */}
       <section id="training" className="w-full px-6 md:px-12 py-24 md:py-32 bg-zinc-50 flex flex-col items-center">
         <div className="w-full max-w-6xl">
-          <h2 className="text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-16 text-center">Credentials.</h2>
+          <h2 className="section-header text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-16 text-center">Credentials.</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            
             <div className="training-card bg-white p-8 rounded-3xl border border-zinc-200 hover:shadow-xl hover:border-zinc-300 transition-all duration-300 flex flex-col justify-between min-h-[220px]">
               <div>
                 <span className="text-zinc-400 font-mono text-sm">2026</span>
@@ -255,28 +265,32 @@ export default function Portfolio() {
               </div>
               <h3 className="text-2xl font-bold text-zinc-900 leading-tight">National Certificate II</h3>
             </div>
-
           </div>
         </div>
       </section>
 
-      {/* ASYMMETRIC MASONRY (Projects) */}
+      {/* PROJECTS SECTION (EXACTLY 3 PROJECTS: KULTURAR, ATTENDANCE SYSTEM, ENROLLMENT SYSTEM) */}
       <section id="projects" className="w-full px-6 md:px-12 py-24 md:py-32 bg-white flex flex-col items-center">
         <div className="w-full max-w-6xl">
-          <h2 className="text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-16">Selected Works.</h2>
+          <h2 className="section-header text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-16">Selected Works.</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            <div className="project-card md:col-span-2 bg-zinc-950 text-white rounded-[2.5rem] p-10 md:p-16 flex flex-col md:flex-row justify-between md:items-end group cursor-pointer hover:bg-zinc-900 transition-colors duration-500">
+            {/* 1. KulturAR (Feature Project linking to page) */}
+            <Link 
+              href="/kulturar"
+              className="project-card md:col-span-2 bg-zinc-950 text-white rounded-[2.5rem] p-10 md:p-16 flex flex-col md:flex-row justify-between md:items-end group cursor-pointer hover:bg-zinc-900 transition-colors duration-500 shadow-xl block"
+            >
               <div className="mb-8 md:mb-0">
-                <span className="text-zinc-500 font-mono text-lg block mb-4">01 // Feature</span>
+                <span className="text-zinc-500 font-mono text-lg block mb-4">01 // Feature (Click to View Project Page)</span>
                 <h3 className="text-5xl md:text-7xl font-black tracking-tight">KulturAR</h3>
               </div>
               <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white group-hover:text-zinc-950 transition-all duration-300">
                 <ArrowUpRight size={32} />
               </div>
-            </div>
+            </Link>
 
+            {/* 2. Attendance System */}
             <div className="project-card bg-zinc-100 rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer hover:bg-zinc-200 transition-colors duration-500">
               <div className="flex justify-between items-start">
                 <span className="text-zinc-400 font-mono">02</span>
@@ -288,41 +302,29 @@ export default function Portfolio() {
               </div>
             </div>
 
+            {/* 3. Enrollment System */}
             <div className="project-card border-2 border-zinc-100 rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer hover:border-zinc-300 transition-colors duration-500">
               <div className="flex justify-between items-start">
                 <span className="text-zinc-400 font-mono">03</span>
                 <ArrowUpRight className="text-zinc-300 group-hover:text-zinc-900 transition-colors" size={28} />
               </div>
-              <h3 className="text-3xl font-bold text-zinc-900">Dodge the Creeps</h3>
-            </div>
-
-            <div className="project-card border-2 border-zinc-100 rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer hover:border-zinc-300 transition-colors duration-500">
-              <div className="flex justify-between items-start">
-                <span className="text-zinc-400 font-mono">04</span>
-                <ArrowUpRight className="text-zinc-300 group-hover:text-zinc-900 transition-colors" size={28} />
+              <div>
+                <h3 className="text-3xl font-bold text-zinc-900 mb-2">Enrollment System</h3>
+                <p className="text-zinc-600 font-medium">Academic Management Workflow</p>
               </div>
-              <h3 className="text-3xl font-bold text-zinc-900">Qinqiware</h3>
-            </div>
-
-            <div className="project-card bg-zinc-100 rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer hover:bg-zinc-200 transition-colors duration-500">
-              <div className="flex justify-between items-start">
-                <span className="text-zinc-400 font-mono">05</span>
-                <ArrowUpRight className="text-zinc-400 group-hover:text-zinc-900 transition-colors" size={28} />
-              </div>
-              <h3 className="text-3xl font-bold text-zinc-900">Batang Kalye</h3>
             </div>
 
           </div>
         </div>
       </section>
 
-      {/* CONTACT SECTION (DARK MODE FOOTER) */}
+      {/* CONTACT SECTION */}
       <section id="contact" className="w-full px-6 md:px-12 py-24 md:py-32 bg-zinc-950 text-white flex flex-col items-center">
         <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-16">
           
           <div className="flex flex-col justify-between">
             <div>
-              <h2 className="text-5xl md:text-7xl font-black tracking-tight mb-6 contact-anim">Let's connect.</h2>
+              <h2 className="section-header text-5xl md:text-7xl font-black tracking-tight mb-6">Let's connect.</h2>
               <p className="text-zinc-400 text-lg mb-12 max-w-md contact-anim">
                 Whether you have a question, a project in mind, or just want to say hi, my inbox is always open.
               </p>
