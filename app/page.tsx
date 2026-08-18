@@ -6,12 +6,17 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ArrowUpRight, Mail, Phone, MapPin } from "lucide-react";
-import { FaGithub, FaLinkedin, FaPalette, FaVideo, FaLaptopCode, FaCss3Alt } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaFacebook, FaPalette, FaVideo, FaLaptopCode, FaCss3Alt } from "react-icons/fa";
 import { SiPython, SiDjango, SiReact, SiUnity, SiHtml5, SiJavascript, SiPhp, SiLaravel, SiMysql } from "react-icons/si";
 import { TbBrandCSharp } from "react-icons/tb";
 import Image from "next/image";
 import Link from "next/link";
 import myPortrait from "../assets/harold.png";
+
+// FIX: Correctly import the cover images here instead of using raw strings
+import kulturarCover from "../assets/KulturAR/KULTURAR.jpg"; 
+import attendanceCover from "../assets/ICI/ADMIN_Login.png";
+import enrollmentCover from "../assets/enrollment_system/login_offcer.png";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -28,76 +33,48 @@ export default function Portfolio() {
 
     // 2. Section Headers
     gsap.utils.toArray<HTMLElement>(".section-header").forEach((header) => {
-      gsap.from(header, {
-        scrollTrigger: { trigger: header, start: "top 85%" },
-        y: 60,
-        opacity: 0,
-        duration: 1.2,
-        ease: "expo.out"
-      });
+      gsap.fromTo(header, 
+        { y: 60, opacity: 0 },
+        { scrollTrigger: { trigger: header, start: "top 85%" }, y: 0, opacity: 1, duration: 1.2, ease: "expo.out" }
+      );
     });
 
     // 3. Skills Animation
-    gsap.from(".skill-pill", {
-      scrollTrigger: { trigger: "#skills", start: "top 80%" },
-      scale: 0.5,
-      opacity: 0,
-      y: 40,
-      duration: 1,
-      stagger: 0.05,
-      ease: "expo.out",
-    });
+    gsap.fromTo(".skill-pill", 
+      { scale: 0.5, opacity: 0, y: 40 },
+      { scrollTrigger: { trigger: "#skills", start: "top 75%" }, scale: 1, opacity: 1, y: 0, duration: 1, stagger: 0.05, ease: "expo.out" }
+    );
 
-    // 4. Timeline Animation (Edu & Exp)
-    gsap.from(".timeline-item", {
-      scrollTrigger: { trigger: "#education-experience", start: "top 80%" },
-      x: -60,
-      opacity: 0,
-      duration: 1.2,
-      stagger: 0.2,
-      ease: "expo.out",
-    });
+    // 4. Timeline Animation
+    gsap.fromTo(".timeline-item", 
+      { x: -60, opacity: 0 }, 
+      { scrollTrigger: { trigger: "#education-experience", start: "top 75%" }, x: 0, opacity: 1, duration: 1.2, stagger: 0.2, ease: "expo.out" }
+    );
 
-    // 5. Grid Animation (Training)
-    gsap.from(".training-card", {
-      scrollTrigger: { trigger: "#training", start: "top 80%" },
-      y: 80,
-      opacity: 0,
-      duration: 1.2,
-      stagger: 0.15,
-      ease: "expo.out",
-    });
+    // 5. Training Animation
+    gsap.fromTo(".training-card", 
+      { y: 80, opacity: 0 }, 
+      { scrollTrigger: { trigger: "#training", start: "top 75%" }, y: 0, opacity: 1, duration: 1.2, stagger: 0.15, ease: "expo.out" }
+    );
 
-    // 6. Masonry Animation (Projects)
-    gsap.from(".project-card", {
-      scrollTrigger: { trigger: "#projects", start: "top 85%" },
-      y: 120,
-      scale: 0.95,
-      opacity: 0,
-      duration: 1.5,
-      stagger: 0.15,
-      ease: "expo.out",
-    });
+    // 6. Projects Animation
+    gsap.fromTo(".project-card", 
+      { y: 120, scale: 0.95, opacity: 0 }, 
+      { scrollTrigger: { trigger: "#projects", start: "top 80%" }, y: 0, scale: 1, opacity: 1, duration: 1.5, stagger: 0.15, ease: "expo.out" }
+    );
 
     // 7. Contact Animation
-    gsap.from(".contact-anim", {
-      scrollTrigger: { trigger: "#contact", start: "top 85%" },
-      y: 60,
-      opacity: 0,
-      duration: 1.2,
-      stagger: 0.15,
-      ease: "expo.out",
-    });
+    gsap.fromTo(".contact-anim", 
+      { y: 60, opacity: 0 }, 
+      { scrollTrigger: { trigger: "#contact", start: "top 85%" }, y: 0, opacity: 1, duration: 1.2, stagger: 0.15, ease: "expo.out" }
+    );
 
+    setTimeout(() => { ScrollTrigger.refresh(); }, 500);
   }, { scope: container });
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, target: string) => {
     e.preventDefault(); 
-    gsap.to(window, {
-      duration: 1.5,
-      scrollTo: { y: target, offsetY: 0 }, 
-      ease: "expo.inOut"
-    });
+    gsap.to(window, { duration: 1.5, scrollTo: { y: target, offsetY: 0 }, ease: "expo.inOut" });
   };
 
   const techSkills = [
@@ -159,9 +136,15 @@ export default function Portfolio() {
           <a href="#contact" onClick={(e) => handleNavClick(e, "#contact")} className="inline-flex items-center gap-2 bg-zinc-900 text-white px-6 py-3 rounded-full text-sm font-medium hover:bg-zinc-800 transition-all cursor-pointer">Let's collaborate <ArrowUpRight size={16} /></a>
         </div>
         <div className="ui-element absolute bottom-8 right-6 md:bottom-16 md:right-12 flex flex-col gap-3 z-20">
-          <a href="#" className="flex items-center gap-3 px-6 py-3 bg-white border border-zinc-200 rounded-full hover:bg-zinc-50 transition-colors shadow-sm text-sm font-semibold text-zinc-700 w-40"><FaGithub size={18} className="text-zinc-900" /> GitHub</a>
-          <a href="#" className="flex items-center gap-3 px-6 py-3 bg-white border border-zinc-200 rounded-full hover:bg-zinc-50 transition-colors shadow-sm text-sm font-semibold text-zinc-700 w-40"><FaLinkedin size={18} className="text-zinc-900" /> LinkedIn</a>
-          <a href="#" className="flex items-center gap-3 px-6 py-3 bg-white border border-zinc-200 rounded-full hover:bg-zinc-50 transition-colors shadow-sm text-sm font-semibold text-zinc-700 w-40"><Mail size={18} className="text-zinc-900" /> Email</a>
+          <a href="https://github.com/ultra066?tab=repositories" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-6 py-3 bg-white border border-zinc-200 rounded-full hover:bg-zinc-50 transition-colors shadow-sm text-sm font-semibold text-zinc-700 w-40">
+            <FaGithub size={18} className="text-zinc-900" /> GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/harold-vonn-ultra-904045423/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-6 py-3 bg-white border border-zinc-200 rounded-full hover:bg-zinc-50 transition-colors shadow-sm text-sm font-semibold text-zinc-700 w-40">
+            <FaLinkedin size={18} className="text-zinc-900" /> LinkedIn
+          </a>
+          <a href="https://www.facebook.com/Vonnzxc/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-6 py-3 bg-white border border-zinc-200 rounded-full hover:bg-zinc-50 transition-colors shadow-sm text-sm font-semibold text-zinc-700 w-40">
+            <FaFacebook size={18} className="text-zinc-900" /> Facebook
+          </a>
         </div>
       </section>
 
@@ -269,50 +252,72 @@ export default function Portfolio() {
         </div>
       </section>
 
-      {/* PROJECTS SECTION (EXACTLY 3 PROJECTS: KULTURAR, ATTENDANCE SYSTEM, ENROLLMENT SYSTEM) */}
+      {/* PROJECTS SECTION */}
       <section id="projects" className="w-full px-6 md:px-12 py-24 md:py-32 bg-white flex flex-col items-center">
         <div className="w-full max-w-6xl">
           <h2 className="section-header text-5xl md:text-7xl font-black text-zinc-900 tracking-tight mb-16">Selected Works.</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {/* 1. KulturAR (Feature Project linking to page) */}
+            {/* 1. KulturAR (Feature Project) */}
             <Link 
               href="/kulturar"
-              className="project-card md:col-span-2 bg-zinc-950 text-white rounded-[2.5rem] p-10 md:p-16 flex flex-col md:flex-row justify-between md:items-end group cursor-pointer hover:bg-zinc-900 transition-colors duration-500 shadow-xl block"
+              className="project-card md:col-span-2 relative overflow-hidden text-white rounded-[2.5rem] p-10 md:p-16 flex flex-col md:flex-row justify-between md:items-end group cursor-pointer shadow-xl block min-h-[400px]"
             >
-              <div className="mb-8 md:mb-0">
-                <span className="text-zinc-500 font-mono text-lg block mb-4">01 // Feature (Click to View Project Page)</span>
+              {/* FIX: Use the imported variable `kulturarCover` */}
+              <Image src={kulturarCover} alt="KulturAR Project" fill className="object-cover transition-transform duration-700 group-hover:scale-105 z-0" />
+              <div className="absolute inset-0 bg-zinc-950/60 group-hover:bg-zinc-950/40 transition-colors duration-500 z-10" />
+
+              <div className="mb-8 md:mb-0 relative z-20">
+                <span className="text-zinc-300 font-mono text-lg block mb-4">01 // Feature</span>
                 <h3 className="text-5xl md:text-7xl font-black tracking-tight">KulturAR</h3>
               </div>
-              <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white group-hover:text-zinc-950 transition-all duration-300">
+              <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center group-hover:bg-white group-hover:text-zinc-950 transition-all duration-300 relative z-20">
                 <ArrowUpRight size={32} />
               </div>
             </Link>
 
             {/* 2. Attendance System */}
-            <div className="project-card bg-zinc-100 rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer hover:bg-zinc-200 transition-colors duration-500">
-              <div className="flex justify-between items-start">
-                <span className="text-zinc-400 font-mono">02</span>
-                <ArrowUpRight className="text-zinc-400 group-hover:text-zinc-900 transition-colors" size={28} />
+            <Link 
+              href="/attendance"
+              className="project-card relative overflow-hidden text-white rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer shadow-lg block"
+            >
+              {/* FIX: Use the imported variable `attendanceCover` */}
+              <Image src={attendanceCover} alt="Attendance System" fill className="object-cover transition-transform duration-700 group-hover:scale-105 z-0" />
+              <div className="absolute inset-0 bg-zinc-950/70 group-hover:bg-zinc-950/50 transition-colors duration-500 z-10" />
+
+              <div className="flex justify-between items-start relative z-20">
+                <span className="text-zinc-300 font-mono">02</span>
+                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center shadow-sm group-hover:bg-white group-hover:text-zinc-900 transition-all duration-300">
+                  <ArrowUpRight size={24} />
+                </div>
               </div>
-              <div>
-                <h3 className="text-3xl font-bold text-zinc-900 mb-2">Attendance System</h3>
-                <p className="text-zinc-600 font-medium">Innovative Controls, Inc.</p>
+              <div className="relative z-20">
+                <h3 className="text-3xl font-bold mb-2">Attendance System</h3>
+                <p className="text-zinc-300 font-medium">Innovative Controls, Inc.</p>
               </div>
-            </div>
+            </Link>
 
             {/* 3. Enrollment System */}
-            <div className="project-card border-2 border-zinc-100 rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer hover:border-zinc-300 transition-colors duration-500">
-              <div className="flex justify-between items-start">
-                <span className="text-zinc-400 font-mono">03</span>
-                <ArrowUpRight className="text-zinc-300 group-hover:text-zinc-900 transition-colors" size={28} />
+            <Link 
+              href="/enrollment"
+              className="project-card relative overflow-hidden text-white rounded-[2.5rem] p-10 flex flex-col justify-between min-h-[350px] group cursor-pointer shadow-lg block"
+            >
+              {/* FIX: Use the imported variable `enrollmentCover` */}
+              <Image src={enrollmentCover} alt="Enrollment System" fill className="object-cover transition-transform duration-700 group-hover:scale-105 z-0" />
+              <div className="absolute inset-0 bg-zinc-950/70 group-hover:bg-zinc-950/50 transition-colors duration-500 z-10" />
+
+              <div className="flex justify-between items-start relative z-20">
+                <span className="text-zinc-300 font-mono">03</span>
+                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center shadow-sm group-hover:bg-white group-hover:text-zinc-900 transition-all duration-300">
+                  <ArrowUpRight size={24} />
+                </div>
               </div>
-              <div>
-                <h3 className="text-3xl font-bold text-zinc-900 mb-2">Enrollment System</h3>
-                <p className="text-zinc-600 font-medium">Academic Management Workflow</p>
+              <div className="relative z-20">
+                <h3 className="text-3xl font-bold mb-2">Enrollment System</h3>
+                <p className="text-zinc-300 font-medium">Academic Management Workflow</p>
               </div>
-            </div>
+            </Link>
 
           </div>
         </div>

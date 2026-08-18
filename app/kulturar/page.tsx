@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 // @ts-ignore
 import useEmblaCarousel from "embla-carousel-react";
 // @ts-ignore
@@ -12,7 +12,7 @@ import { FaPalette } from "react-icons/fa";
 import Link from "next/link";
 import Image from "next/image";
 
-// Importing all images including the new AR assets
+// Importing all images
 import loginImg from "../../assets/KulturAR/login.jpg";
 import homeImg from "../../assets/KulturAR/Home.jpg";
 import sitesImg from "../../assets/KulturAR/sites.jpg";
@@ -32,20 +32,32 @@ import curatedTrailImg from "../../assets/KulturAR/curated_trail.jpg";
 import revolutionTrailImg from "../../assets/KulturAR/revolution_trail.jpg";
 
 export default function KulturarPage() {
-  // 1. FIX: Store the plugin in state so React doesn't infinitely re-render and freeze the carousel
   const [plugins] = useState(() => [
     Autoplay({ delay: 1500, stopOnInteraction: false })
   ]);
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, plugins);
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" }, plugins);
 
-  // 2. FIX: Cleaned up the click functions so they trigger reliably
+  // FIX 1: Force Embla to recalculate its dimensions after the Next.js component mounts
+  useEffect(() => {
+    if (emblaApi) {
+      setTimeout(() => {
+        emblaApi.reInit();
+      }, 100);
+    }
+  }, [emblaApi]);
+
+  // FIX 2: Safely trigger scroll and safely reset the autoplay plugin
   const scrollPrev = useCallback(() => {
-    if (emblaApi) emblaApi.scrollPrev();
+    if (!emblaApi) return;
+    emblaApi.scrollPrev();
+    emblaApi.plugins()?.autoplay?.reset();
   }, [emblaApi]);
 
   const scrollNext = useCallback(() => {
-    if (emblaApi) emblaApi.scrollNext();
+    if (!emblaApi) return;
+    emblaApi.scrollNext();
+    emblaApi.plugins()?.autoplay?.reset();
   }, [emblaApi]);
 
   const slides = [
@@ -95,9 +107,8 @@ export default function KulturarPage() {
               <div className="w-10 h-1 bg-zinc-800 rounded-full" />
             </div>
 
-            {/* SCREEN VIEWPORT (Carousel inside the phone) */}
+            {/* SCREEN VIEWPORT */}
             <div className="relative w-full h-full rounded-[35px] overflow-hidden bg-zinc-950" ref={emblaRef}>
-              {/* Removed touch-pan-y to ensure no CSS pointer-event blocking */}
               <div className="flex h-full">
                 {slides.map((slide, index) => (
                   <div key={index} className="relative flex-[0_0_100%] min-w-0 h-full">
@@ -115,11 +126,11 @@ export default function KulturarPage() {
 
           </div>
 
-          {/* Navigation Arrows (Increased z-index to z-50 to guarantee they are clickable) */}
+          {/* FIX 3: Navigation Arrows pumped to z-[100] */}
           <button 
             type="button"
             onClick={scrollPrev}
-            className="absolute left-6 md:left-24 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white border border-zinc-200 shadow-xl flex items-center justify-center text-zinc-800 hover:bg-zinc-900 hover:text-white transition-all z-50 cursor-pointer"
+            className="absolute left-6 md:left-24 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white border border-zinc-200 shadow-xl flex items-center justify-center text-zinc-800 hover:bg-zinc-900 hover:text-white transition-all z-[100] cursor-pointer"
             aria-label="Previous Slide"
           >
             <ChevronLeft size={28} />
@@ -128,7 +139,7 @@ export default function KulturarPage() {
           <button 
             type="button"
             onClick={scrollNext}
-            className="absolute right-6 md:right-24 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white border border-zinc-200 shadow-xl flex items-center justify-center text-zinc-800 hover:bg-zinc-900 hover:text-white transition-all z-50 cursor-pointer"
+            className="absolute right-6 md:right-24 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-white border border-zinc-200 shadow-xl flex items-center justify-center text-zinc-800 hover:bg-zinc-900 hover:text-white transition-all z-[100] cursor-pointer"
             aria-label="Next Slide"
           >
             <ChevronRight size={28} />
