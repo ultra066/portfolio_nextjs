@@ -259,7 +259,7 @@ export default function Portfolio() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {/* 1. KulturAR (Feature Project) */}
+            {/* 1. KulturAR (Feature Projects) */}
             <Link 
               href="/kulturar"
               className="project-card md:col-span-2 relative overflow-hidden text-white rounded-[2.5rem] p-10 md:p-16 flex flex-col md:flex-row justify-between md:items-end group cursor-pointer shadow-xl block min-h-[400px]"
